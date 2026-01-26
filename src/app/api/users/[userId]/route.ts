@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
+interface Params {
+  params: Promise<{ id: string }>;
+}
+
 // ✅ GET single user
 export async function GET(
   request: NextRequest,
@@ -42,10 +46,10 @@ export async function GET(
 // ✅ UPDATE user (PUT / PATCH)
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params:Promise< { userId: string }> }
 ) {
   try {
-    const { userId } = params;
+    const { userId } = await params;
     const body = await request.json();
 
     if (!userId) {
@@ -60,7 +64,7 @@ export async function PUT(
 
     const existingUser = await prisma.user.findUnique({
       where: { id: userId },
-    });
+    }); 
 
     if (!existingUser) {
       return NextResponse.json(
